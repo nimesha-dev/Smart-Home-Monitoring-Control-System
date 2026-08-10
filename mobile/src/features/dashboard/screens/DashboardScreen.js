@@ -17,8 +17,24 @@ import { useHomeContext } from '../../home/context/HomeContext';
 import { useDevices } from '../../devices';
 import { useAuth } from '../../auth/context/AuthContext';
 import { useFloors } from '../../floors/hooks/useFloors';
+import { useNotifications } from '../../notifications';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+function formatTimeAgo(timestamp) {
+  if (!timestamp) return 'just now';
+  const date = typeof timestamp === 'string' ? new Date(timestamp) :
+    timestamp?.toDate ? timestamp.toDate() : new Date(timestamp);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return 'just now';
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  return `${diffDay}d ago`;
+}
 
 function LiveClock() {
   const [time, setTime] = useState(new Date());
@@ -253,6 +269,7 @@ export default function DashboardScreen() {
   const { devices } = useDevices();
   const { user } = useAuth();
   const { floors: dbFloors } = useFloors();
+  const { notifications } = useNotifications();
 
   const activeCount = devices.filter((d) => d.status === 'ON').length;
   const homeName = home?.name || 'Smart Villa';
@@ -273,10 +290,23 @@ export default function DashboardScreen() {
         { id: 'floor-first', name: 'First Floor', roomCount: 2, deviceCount: 6, activeDevicesCount: 2 },
       ];
 
-  const safetyAlerts = [
-    { id: 'a1', title: 'Iron Safety Cutoff', message: 'Laundry Iron exceeded 15 min limit — auto shut off', severity: 'HIGH', timestamp: '2m ago' },
-    { id: 'a2', title: 'Camera Disconnected', message: 'Garage Camera lost connection', severity: 'MEDIUM', timestamp: '14m ago' },
-  ];
+  const safetyAlerts = notifications.length > 0
+    ? notifications
+        .filter(n => n.type === 'SAFETY' || n.severity === 'HIGH' || n.severity === 'WARNING')
+        .slice(0, 5)
+        .map(n => ({
+          id: n.id,
+          title: n.title,
+          message: n.message,
+          severity: n.severity === 'HIGH' || n.severity === 'WARNING' ? n.severity : 'MEDIUM',
+          timestamp: n.timestamp
+            ? formatTimeAgo(n.timestamp)
+            : 'just now',
+        }))
+    : [
+        { id: 'a1', title: 'Iron Safety Cutoff', message: 'Laundry Iron exceeded 15 min limit — auto shut off', severity: 'HIGH', timestamp: '2m ago' },
+        { id: 'a2', title: 'Camera Disconnected', message: 'Garage Camera lost connection', severity: 'MEDIUM', timestamp: '14m ago' },
+      ];
 
   const recentActivity = [
     { id: 'r1', type: 'TOGGLE', deviceName: 'Living Room Light', action: 'Turned ON', timestamp: '5m' },

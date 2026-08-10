@@ -1,6 +1,6 @@
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc, addDoc } from 'firebase/firestore';
 import { db } from '../firebaseApp';
-import { mapDoc } from './utils';
+import { mapDoc, withCreatedTimestamps } from './utils';
 
 export const floorRepository = {
   async getFloorsByHome(homeId) {
@@ -35,6 +35,19 @@ export const floorRepository = {
       return mapDoc(snap);
     } catch (error) {
       console.error('[floorRepository] getFloorById error', error);
+      throw error;
+    }
+  },
+
+  async createFloor(floorData) {
+    try {
+      const docRef = await addDoc(
+        collection(db, 'floors'),
+        withCreatedTimestamps(floorData)
+      );
+      return { id: docRef.id, ...floorData };
+    } catch (error) {
+      console.error('[floorRepository] createFloor error', error);
       throw error;
     }
   }

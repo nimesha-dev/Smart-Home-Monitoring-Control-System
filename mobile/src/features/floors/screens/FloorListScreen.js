@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../../shared/components/ScreenContainer';
 import LoadingIndicator from '../../../shared/components/LoadingIndicator';
 import FloorList from '../components/FloorList';
@@ -8,6 +9,7 @@ import { useFloors } from '../hooks/useFloors';
 import { colors } from '../../../shared/theme/colors';
 import { spacing } from '../../../shared/theme/spacing';
 import { typography } from '../../../shared/theme/typography';
+import { borders } from '../../../shared/theme/borders';
 
 export default function FloorListScreen() {
   const router = useRouter();
@@ -17,11 +19,25 @@ export default function FloorListScreen() {
     router.push(`/floors/${floorId}`);
   };
 
+  const handleAddFloor = () => {
+    router.push('/floors/create');
+  };
+
   return (
     <ScreenContainer useSafeArea={true} padding={false}>
       <View style={styles.header}>
-        <Text style={styles.title}>House Floor Plans</Text>
-        <Text style={styles.subtitle}>Select floor level to view rooms and active appliances</Text>
+        <View style={styles.headerTop}>
+          <View style={styles.headerText}>
+            <Text style={styles.title}>House Floor Plans</Text>
+            <Text style={styles.subtitle}>Select floor level to view rooms and active appliances</Text>
+          </View>
+          <Pressable
+            style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
+            onPress={handleAddFloor}
+          >
+            <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
+          </Pressable>
+        </View>
       </View>
 
       {loading ? (
@@ -33,7 +49,7 @@ export default function FloorListScreen() {
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : (
-        <FloorList floors={floors} onFloorPress={handleFloorPress} />
+        <FloorList floors={floors} onFloorPress={handleFloorPress} onAddFloor={handleAddFloor} />
       )}
     </ScreenContainer>
   );
@@ -45,6 +61,14 @@ const styles = StyleSheet.create({
     paddingTop: spacing.small,
     paddingBottom: spacing.xs,
   },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  headerText: {
+    flex: 1,
+  },
   title: {
     color: colors.textPrimary,
     fontSize: typography.sizes.headingLarge,
@@ -54,6 +78,21 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
     marginTop: 2,
+  },
+  addButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: `${colors.primary}15`,
+    borderWidth: borders.width.thin,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: spacing.small,
+  },
+  addButtonPressed: {
+    backgroundColor: `${colors.primary}25`,
+    transform: [{ scale: 0.93 }],
   },
   centerContainer: {
     flex: 1,
