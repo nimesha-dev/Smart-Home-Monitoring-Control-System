@@ -1,31 +1,44 @@
+import { roomRepository } from '../../services/firebase/repositories/roomRepository';
+import { shouldUseMockData, isFirebaseConfigured } from '../../services/firebase';
+
 /**
- * Firebase Firestore Room Repository Implementation (Placeholder).
- * Firestore collection query logic will be added in migration phase.
+ * Firebase Firestore Room Repository (src/repositories layer).
  */
 export const FirebaseRoomRepository = {
-  getAll: async () => {
-    // TODO: Implement Firestore collection query ('rooms')
-    return [];
+  getAll: async (floorId, homeId) => {
+    if (!isFirebaseConfigured() || shouldUseMockData()) return [];
+    return roomRepository.getRoomsByFloor(floorId, homeId);
   },
 
   getById: async (id) => {
-    // TODO: Implement Firestore document lookup ('rooms/{id}')
-    return null;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return null;
+    return roomRepository.getRoomById(id);
   },
 
   create: async (data) => {
-    // TODO: Implement Firestore document creation ('rooms')
-    return null;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return null;
+    const { setDoc, doc, collection } = await import('firebase/firestore');
+    const { db } = await import('../../services/firebase/firebaseApp');
+    const docRef = data.id ? doc(db, 'rooms', data.id) : doc(collection(db, 'rooms'));
+    const { id, ...roomData } = data;
+    await setDoc(docRef, { ...roomData, createdAt: new Date(), updatedAt: new Date() });
+    return docRef.id;
   },
 
   update: async (id, data) => {
-    // TODO: Implement Firestore document update ('rooms/{id}')
-    return null;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return false;
+    const { updateDoc, doc } = await import('firebase/firestore');
+    const { db } = await import('../../services/firebase/firebaseApp');
+    await updateDoc(doc(db, 'rooms', id), { ...data, updatedAt: new Date() });
+    return true;
   },
 
   remove: async (id) => {
-    // TODO: Implement Firestore document deletion ('rooms/{id}')
-    return false;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return false;
+    const { deleteDoc, doc } = await import('firebase/firestore');
+    const { db } = await import('../../services/firebase/firebaseApp');
+    await deleteDoc(doc(db, 'rooms', id));
+    return true;
   },
 };
 

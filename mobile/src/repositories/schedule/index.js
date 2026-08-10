@@ -1,5 +1,14 @@
 import MockScheduleRepository from './MockScheduleRepository';
 import FirebaseScheduleRepository from './FirebaseScheduleRepository';
+import { shouldUseMockData, isFirebaseConfigured } from '../../services/firebase';
 
 export { MockScheduleRepository, FirebaseScheduleRepository };
-export default MockScheduleRepository;
+
+const activeScheduleRepository = () => {
+  if (isFirebaseConfigured() && !shouldUseMockData()) {
+    return FirebaseScheduleRepository;
+  }
+  return MockScheduleRepository;
+};
+
+export default activeScheduleRepository();

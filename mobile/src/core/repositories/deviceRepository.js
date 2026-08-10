@@ -1,23 +1,29 @@
 import dataService from '../services/dataService';
 import realtimeService from '../services/realtimeService';
+import { collection, where } from 'firebase/firestore';
+import { shouldUseMockData, isFirebaseConfigured } from '../../services/firebase';
 
 export const deviceRepository = {
-  getDevices: () => {
-    return dataService.getDevices();
+  getDevices: async (homeId) => {
+    return dataService.getDevices(homeId);
   },
 
-  getDeviceById: (id) => {
-    const devices = dataService.getDevices();
-    return devices.find(d => d.id === id);
+  getDeviceById: async (id) => {
+    return dataService.getDeviceById(id);
   },
 
-  updateDeviceStatus: (id, status) => {
-    return dataService.updateDevice(id, { status });
+  updateDeviceStatus: async (id, status) => {
+    return dataService.updateDeviceStatus(id, status);
   },
 
-  subscribeToDevices: (callback) => {
+  subscribeToDevices: (homeId, callback) => {
+    if (isFirebaseConfigured() && !shouldUseMockData() && homeId) {
+      return realtimeService.subscribe('devices', callback, [
+        where('homeId', '==', homeId),
+      ]);
+    }
     return realtimeService.subscribe('devices', callback);
-  }
+  },
 };
 
 export default deviceRepository;

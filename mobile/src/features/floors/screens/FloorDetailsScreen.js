@@ -111,6 +111,13 @@ export default function FloorDetailsScreen() {
         <Text style={styles.subtitle}>
           Registered room zones and current active devices count
         </Text>
+
+        <Pressable
+          style={styles.mapButton}
+          onPress={() => router.push(`/floors/${id}/map`)}
+        >
+          <Text style={styles.mapButtonText}>View Floor Plan Map</Text>
+        </Pressable>
       </View>
 
       <RoomList rooms={rooms} />
@@ -167,5 +174,20 @@ const styles = StyleSheet.create({
   backButtonText: {
     color: colors.primary,
     fontWeight: typography.weights.bold,
+  },
+  mapButton: {
+    marginTop: spacing.medium,
+    backgroundColor: 'rgba(0, 255, 136, 0.1)',
+    borderWidth: borders.width.thin,
+    borderColor: '#00ff88',
+    paddingVertical: spacing.small,
+    paddingHorizontal: spacing.medium,
+    borderRadius: borders.radius.small,
+    alignItems: 'center',
+  },
+  mapButtonText: {
+    color: '#00ff88',
+    fontWeight: typography.weights.bold,
+    fontSize: typography.sizes.body,
   },
 });

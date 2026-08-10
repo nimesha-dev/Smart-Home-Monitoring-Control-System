@@ -38,9 +38,11 @@ function RootNavigator() {
       <Stack.Screen name="auth" options={{ headerShown: false }} />
       <Stack.Screen name="floors/index" options={{ title: 'Floors List' }} />
       <Stack.Screen name="floors/[id]" options={{ title: 'Floor Details' }} />
+      <Stack.Screen name="floors/[id]/map" options={{ title: 'Floor Plan Map' }} />
       <Stack.Screen name="devices/[id]" options={{ title: 'Device Details' }} />
       <Stack.Screen name="schedules/index" options={{ title: 'Schedules List' }} />
       <Stack.Screen name="schedules/[id]" options={{ title: 'Schedule Details' }} />
+      <Stack.Screen name="schedules/manage" options={{ title: 'Schedule Management' }} />
       <Stack.Screen name="cameras/index" options={{ title: 'Cameras List' }} />
       <Stack.Screen name="cameras/[id]" options={{ title: 'Camera Stream' }} />
       <Stack.Screen name="notifications/index" options={{ title: 'Notifications' }} />

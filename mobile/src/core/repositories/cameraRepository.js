@@ -1,14 +1,14 @@
 import dataService from '../services/dataService';
 
 export const cameraRepository = {
-  getCameras: () => {
-    return dataService.getCameras();
+  getCameras: async (homeId) => {
+    return dataService.getCameras(homeId);
   },
 
-  getCameraById: (id) => {
-    const cameras = dataService.getCameras();
-    return cameras.find(c => c.id === id);
-  }
+  getCameraById: async (id) => {
+    const cameras = await dataService.getCameras();
+    return cameras.find((c) => c.id === id) || null;
+  },
 };
 
 export default cameraRepository;

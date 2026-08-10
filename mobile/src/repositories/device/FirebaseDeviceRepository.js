@@ -1,31 +1,60 @@
+import { deviceRepository } from '../../services/firebase/repositories/deviceRepository';
+import { shouldUseMockData, isFirebaseConfigured } from '../../services/firebase';
+
 /**
- * Firebase Firestore Device Repository Implementation (Placeholder).
- * Firestore collection query logic will be added in migration phase.
+ * Firebase Firestore Device Repository (src/repositories layer).
+ * Delegates to the service-layer deviceRepository when Firebase is available,
+ * otherwise falls back to mock data.
  */
 export const FirebaseDeviceRepository = {
-  getAll: async () => {
-    // TODO: Implement Firestore collection query ('devices')
-    return [];
+  getAll: async (homeId) => {
+    if (!isFirebaseConfigured() || shouldUseMockData()) return [];
+    return deviceRepository.getDevicesByHome(homeId);
   },
 
   getById: async (id) => {
-    // TODO: Implement Firestore document lookup ('devices/{id}')
-    return null;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return null;
+    return deviceRepository.getDeviceById(id);
+  },
+
+  getByRoom: async (roomId) => {
+    if (!isFirebaseConfigured() || shouldUseMockData()) return [];
+    return deviceRepository.getDevicesByRoom(roomId);
+  },
+
+  getByFloor: async (floorId) => {
+    if (!isFirebaseConfigured() || shouldUseMockData()) return [];
+    return deviceRepository.getDevicesByFloor(floorId);
   },
 
   create: async (data) => {
-    // TODO: Implement Firestore document creation ('devices')
-    return null;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return null;
+    return deviceRepository.createDevice(data);
   },
 
   update: async (id, data) => {
-    // TODO: Implement Firestore document update ('devices/{id}')
-    return null;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return false;
+    await deviceRepository.updateDeviceState(id, data);
+    return true;
+  },
+
+  updateStatus: async (id, status) => {
+    if (!isFirebaseConfigured() || shouldUseMockData()) return false;
+    await deviceRepository.updateDeviceStatus(id, status);
+    return true;
   },
 
   remove: async (id) => {
-    // TODO: Implement Firestore document deletion ('devices/{id}')
-    return false;
+    if (!isFirebaseConfigured() || shouldUseMockData()) return false;
+    await deviceRepository.deleteDevice(id);
+    return true;
+  },
+
+  subscribe: (homeId, callback) => {
+    if (!isFirebaseConfigured() || shouldUseMockData()) {
+      return { unsubscribe: () => {} };
+    }
+    return deviceRepository.subscribeToDevices(homeId, callback);
   },
 };
 

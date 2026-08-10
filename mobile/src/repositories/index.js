@@ -1,9 +1,8 @@
 /**
  * Repository Factory / Central Abstraction Index
- * 
- * Re-exports the active repository implementations for the application.
- * Currently configured to export Mock Repositories.
- * Switching to Firebase during migration will involve changing these exports.
+ *
+ * Dynamically selects between Mock and Firebase repository implementations
+ * based on EXPO_PUBLIC_USE_MOCK_DATA and Firebase configuration state.
  */
 
 export { default as DeviceRepository } from './device';

@@ -5,18 +5,16 @@ import { mapDoc } from './utils';
 export const roomRepository = {
   async getRoomsByFloor(floorId, homeId) {
     try {
-      const constraints = [
+      const q = query(
         collection(db, 'rooms'),
-        where('floorId', '==', floorId),
-      ];
-      // homeId must be included in the query so Firestore security rules
-      // (which check isHomeMember(resource.data.homeId)) can be evaluated.
-      if (homeId) {
-        constraints.push(where('homeId', '==', homeId));
-      }
-      const q = query(...constraints);
+        where('floorId', '==', floorId)
+      );
       const snapshot = await getDocs(q);
-      return snapshot.docs.map(mapDoc);
+      let results = snapshot.docs.map(mapDoc);
+      if (homeId) {
+        results = results.filter(r => r.homeId === homeId);
+      }
+      return results;
     } catch (error) {
       console.error('[roomRepository] getRoomsByFloor error', error);
       throw error;

@@ -1,4 +1,4 @@
-import { collection, query, where, orderBy, limit, getDocs, onSnapshot, doc, updateDoc, getCountFromServer } from 'firebase/firestore';
+import { collection, query, where, getDocs, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebaseApp';
 import { mapDoc, withUpdatedTimestamps } from './utils';
 
@@ -7,12 +7,12 @@ export const notificationRepository = {
     try {
       const q = query(
         collection(db, 'notifications'),
-        where('homeId', '==', homeId),
-        orderBy('createdAt', 'desc'),
-        limit(limitCount)
+        where('homeId', '==', homeId)
       );
       const snapshot = await getDocs(q);
-      return snapshot.docs.map(mapDoc);
+      return snapshot.docs.map(mapDoc)
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+        .slice(0, limitCount);
     } catch (error) {
       console.error('[notificationRepository] getRecentNotifications error', error);
       throw error;
@@ -23,12 +23,13 @@ export const notificationRepository = {
     try {
       const q = query(
         collection(db, 'notifications'),
-        where('homeId', '==', homeId),
-        orderBy('createdAt', 'desc'),
-        limit(limitCount)
+        where('homeId', '==', homeId)
       );
       return onSnapshot(q, (snapshot) => {
-        callback(snapshot.docs.map(mapDoc));
+        const docs = snapshot.docs.map(mapDoc)
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+          .slice(0, limitCount);
+        callback(docs);
       }, (error) => {
         console.error('[notificationRepository] subscribeToNotifications error', error);
       });
@@ -52,11 +53,10 @@ export const notificationRepository = {
     try {
       const q = query(
         collection(db, 'notifications'),
-        where('homeId', '==', homeId),
-        where('isRead', '==', false)
+        where('homeId', '==', homeId)
       );
-      const snapshot = await getCountFromServer(q);
-      return snapshot.data().count;
+      const snapshot = await getDocs(q);
+      return snapshot.docs.filter(d => d.data().isRead === false).length;
     } catch (error) {
       console.error('[notificationRepository] getUnreadCount error', error);
       throw error;

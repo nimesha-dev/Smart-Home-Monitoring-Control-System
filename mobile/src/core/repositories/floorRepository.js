@@ -1,14 +1,14 @@
 import dataService from '../services/dataService';
 
 export const floorRepository = {
-  getFloors: () => {
-    return dataService.getFloors();
+  getFloors: async (homeId) => {
+    return dataService.getFloors(homeId);
   },
 
-  getFloorById: (id) => {
-    const floors = dataService.getFloors();
-    return floors.find(f => f.id === id);
-  }
+  getFloorById: async (id) => {
+    const floors = await dataService.getFloors();
+    return floors.find((f) => f.id === id) || null;
+  },
 };
 
 export default floorRepository;

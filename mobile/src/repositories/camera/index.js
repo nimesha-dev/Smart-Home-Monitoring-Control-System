@@ -1,5 +1,14 @@
 import MockCameraRepository from './MockCameraRepository';
 import FirebaseCameraRepository from './FirebaseCameraRepository';
+import { shouldUseMockData, isFirebaseConfigured } from '../../services/firebase';
 
 export { MockCameraRepository, FirebaseCameraRepository };
-export default MockCameraRepository;
+
+const activeCameraRepository = () => {
+  if (isFirebaseConfigured() && !shouldUseMockData()) {
+    return FirebaseCameraRepository;
+  }
+  return MockCameraRepository;
+};
+
+export default activeCameraRepository();

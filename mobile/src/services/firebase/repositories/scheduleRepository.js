@@ -16,9 +16,9 @@ export const scheduleRepository = {
 
   async getEnabledSchedules(homeId) {
     try {
-      const q = query(collection(db, 'schedules'), where('homeId', '==', homeId), where('enabled', '==', true));
+      const q = query(collection(db, 'schedules'), where('homeId', '==', homeId));
       const snapshot = await getDocs(q);
-      return snapshot.docs.map(mapDoc);
+      return snapshot.docs.map(mapDoc).filter(s => s.enabled === true);
     } catch (error) {
       console.error('[scheduleRepository] getEnabledSchedules error', error);
       throw error;

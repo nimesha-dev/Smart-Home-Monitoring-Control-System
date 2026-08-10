@@ -1,5 +1,14 @@
 import MockReportRepository from './MockReportRepository';
 import FirebaseReportRepository from './FirebaseReportRepository';
+import { shouldUseMockData, isFirebaseConfigured } from '../../services/firebase';
 
 export { MockReportRepository, FirebaseReportRepository };
-export default MockReportRepository;
+
+const activeReportRepository = () => {
+  if (isFirebaseConfigured() && !shouldUseMockData()) {
+    return FirebaseReportRepository;
+  }
+  return MockReportRepository;
+};
+
+export default activeReportRepository();

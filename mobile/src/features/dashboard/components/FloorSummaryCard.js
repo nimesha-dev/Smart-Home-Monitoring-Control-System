@@ -51,31 +51,33 @@ export default function FloorSummaryCard({ floor, onPress }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: borders.radius.medium,
-    padding: spacing.medium,
-    marginVertical: spacing.xs,
+    borderRadius: 16,
+    padding: 16,
+    marginVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: borders.width.thin,
+    borderWidth: 1,
     borderColor: colors.divider,
   },
   pressedCard: {
     backgroundColor: colors.surfaceHighlight,
+    transform: [{ scale: 0.98 }],
   },
   leftContainer: {
     flex: 1,
   },
   floorName: {
     color: colors.textPrimary,
-    fontSize: typography.sizes.titleLarge,
-    fontWeight: typography.weights.bold,
-    marginBottom: spacing.xs,
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 8,
+    letterSpacing: -0.2,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.small,
+    gap: 12,
   },
   metaItem: {
     flexDirection: 'row',
@@ -83,14 +85,16 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   metaText: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.bodySmall,
+    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '500',
   },
   activeColor: {
     color: colors.status.ON,
-    fontWeight: typography.weights.bold,
+    fontWeight: '700',
   },
   bullet: {
     color: colors.textMuted,
+    fontSize: 10,
   },
 });

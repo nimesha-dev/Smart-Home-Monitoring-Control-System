@@ -76,7 +76,7 @@ export function DeviceProvider({ children }) {
     }
   };
 
-  const toggleSubSwitch = (deviceId, switchId) => {
+  const toggleSubSwitch = async (deviceId, switchId) => {
     const device = getDevice(deviceId);
     if (!device || device.type !== DEVICE_TYPES.SWITCH_PANEL) return;
 
@@ -87,13 +87,24 @@ export function DeviceProvider({ children }) {
     });
 
     const activeCount = updatedSwitches.filter(s => s.status === DEVICE_STATUS.ON).length;
+    const nextStatus = activeCount > 0 ? DEVICE_STATUS.ON : DEVICE_STATUS.OFF;
+
     setDevices(prev => prev.map(d => d.id !== deviceId ? d : {
       ...d,
       switches: updatedSwitches,
-      status: activeCount > 0 ? DEVICE_STATUS.ON : DEVICE_STATUS.OFF,
+      status: nextStatus,
       powerConsumption: activeCount * 15,
       lastUpdated: new Date().toISOString()
     }));
+
+    if (!shouldUseMockData()) {
+      try {
+        await firebaseDeviceRepository.updateDeviceState(deviceId, { switches: updatedSwitches });
+        await firebaseDeviceRepository.updateDeviceStatus(deviceId, nextStatus);
+      } catch (err) {
+        console.error('[DeviceContext] toggleSubSwitch Firebase update failed', err);
+      }
+    }
   };
 
   const updateDeviceStatus = async (deviceId, status) => {

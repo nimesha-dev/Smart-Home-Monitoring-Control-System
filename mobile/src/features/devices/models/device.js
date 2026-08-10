@@ -12,9 +12,13 @@ export function createDevice({
   status = DEVICE_STATUS.ONLINE,
   state = {},
   powerConsumption = 0,
+  isControllable = true,
   lastUpdated = new Date().toISOString(),
   ...extra
 }) {
+  const nonControllableTypes = [DEVICE_TYPES.CAMERA];
+  const controllable = isControllable && !nonControllableTypes.includes(type);
+
   return {
     id,
     name,
@@ -23,6 +27,7 @@ export function createDevice({
     status,
     state,
     powerConsumption,
+    isControllable: controllable,
     lastUpdated,
     ...extra
   };

@@ -1,5 +1,14 @@
 import MockNotificationRepository from './MockNotificationRepository';
 import FirebaseNotificationRepository from './FirebaseNotificationRepository';
+import { shouldUseMockData, isFirebaseConfigured } from '../../services/firebase';
 
 export { MockNotificationRepository, FirebaseNotificationRepository };
-export default MockNotificationRepository;
+
+const activeNotificationRepository = () => {
+  if (isFirebaseConfigured() && !shouldUseMockData()) {
+    return FirebaseNotificationRepository;
+  }
+  return MockNotificationRepository;
+};
+
+export default activeNotificationRepository();
