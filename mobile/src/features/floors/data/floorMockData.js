@@ -9,30 +9,30 @@ export const floorMockData = [
       createRoom({
         id: 'room-living',
         name: 'Living Room',
-        devices: ['dev-light-1', 'dev-fan-1'],
+        devices: ['dev-1'],
         metadata: { area: '32m²' }
       }),
       createRoom({
         id: 'room-kitchen',
         name: 'Kitchen',
-        devices: ['dev-outlet-1'],
+        devices: ['dev-2', 'dev-3', 'dev-camera-2'],
         metadata: { area: '18m²' }
       }),
       createRoom({
-        id: 'room-garage',
-        name: 'Garage',
-        devices: ['dev-camera-1'],
-        metadata: { area: '25m²' }
+        id: 'room-hallway',
+        name: 'Hallway',
+        devices: ['dev-4', 'dev-camera-1'],
+        metadata: { area: '10m²' }
       }),
       createRoom({
         id: 'room-laundry',
         name: 'Laundry Room',
-        devices: ['dev-iron-1'],
+        devices: ['dev-5'],
         metadata: { area: '12m²' }
       })
     ],
     roomCount: 4,
-    deviceCount: 5,
+    deviceCount: 7,
     status: 'ON'
   }),
   createFloor({
@@ -42,12 +42,18 @@ export const floorMockData = [
       createRoom({
         id: 'room-bedroom',
         name: 'Master Bedroom',
-        devices: ['dev-switch-1', 'dev-thermostat-1'],
+        devices: ['dev-6', 'dev-7'],
         metadata: { area: '28m²' }
+      }),
+      createRoom({
+        id: 'room-bathroom',
+        name: 'Bathroom',
+        devices: ['dev-8'],
+        metadata: { area: '12m²' }
       })
     ],
-    roomCount: 1,
-    deviceCount: 2,
+    roomCount: 2,
+    deviceCount: 3,
     status: 'ON'
   })
 ];

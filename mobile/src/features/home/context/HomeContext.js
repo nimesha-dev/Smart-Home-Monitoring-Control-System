@@ -1,20 +1,8 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
 import { homeRepository } from '../../../services/firebase/repositories';
 import { userRepository } from '../../../services/firebase/repositories';
 import { shouldUseMockData, isFirebaseConfigured } from '../../../services/firebase';
-import { dashboardMockData } from '../../dashboard/data/dashboardMockData';
 import { useAuth } from '../../auth/context/AuthContext';
-
-// Mock home for development (EXPO_PUBLIC_USE_MOCK_DATA=true)
-const MOCK_HOME_ID = 'home-main';
-const MOCK_HOME = {
-  id: MOCK_HOME_ID,
-  name: dashboardMockData.homeOverview.name,
-  floorsCount: dashboardMockData.homeOverview.floorsCount,
-  totalDevices: dashboardMockData.homeOverview.totalDevices,
-  activeDevices: dashboardMockData.homeOverview.activeDevices,
-  securityStatus: dashboardMockData.quickStatus.security,
-};
 
 export const HomeContext = createContext({
   home: null,
@@ -32,8 +20,10 @@ export function HomeProvider({ children }) {
   const [needsInitialization, setNeedsInitialization] = useState(false);
   const [error, setError] = useState(null);
 
+  const homeUnsubRef = useRef(null);
+  const userUnsubRef = useRef(null);
+
   useEffect(() => {
-    // Wait for auth to resolve before attempting any data fetch
     if (authLoading) return;
 
     if (shouldUseMockData()) {
@@ -50,34 +40,43 @@ export function HomeProvider({ children }) {
     }
 
     if (!user) {
-      // User is not authenticated — clear home state
       setHome(null);
       setHomeId(null);
       setLoading(false);
       return;
     }
 
-    // Step 1: Load the user document to discover their currentHomeId
     setLoading(true);
     setNeedsInitialization(false);
     setError(null);
-    let homeUnsubscribe = null;
 
-    userRepository.getUserById(user.uid)
-      .then((userDoc) => {
-        const resolvedHomeId = userDoc?.currentHomeId || null;
+    // Clean up previous subscriptions
+    if (homeUnsubRef.current) { homeUnsubRef.current(); homeUnsubRef.current = null; }
+    if (userUnsubRef.current) { userUnsubRef.current(); userUnsubRef.current = null; }
 
-        if (!resolvedHomeId) {
-          // User has no home assigned - this is a valid bootstrap state
-          setNeedsInitialization(true);
-          setLoading(false);
-          return;
-        }
+    // Subscribe to user document in REAL-TIME to detect currentHomeId changes
+    userUnsubRef.current = userRepository.subscribeToUser(user.uid, (userDoc) => {
+      const resolvedHomeId = userDoc?.currentHomeId || null;
+
+      if (!resolvedHomeId) {
+        setNeedsInitialization(true);
+        setHomeId(null);
+        setHome(null);
+        setLoading(false);
+        return;
+      }
+
+      setNeedsInitialization(false);
+
+      // If homeId changed, re-subscribe to the new home
+      if (resolvedHomeId !== homeUnsubRef.current?._homeId) {
+        // Clean up old home subscription
+        if (homeUnsubRef.current) { homeUnsubRef.current(); homeUnsubRef.current = null; }
 
         setHomeId(resolvedHomeId);
 
-        // Step 2: Subscribe to real-time home updates
-        homeUnsubscribe = homeRepository.subscribeToHome(resolvedHomeId, (homeData) => {
+        // Subscribe to real-time home updates
+        const unsubHome = homeRepository.subscribeToHome(resolvedHomeId, (homeData) => {
           if (homeData) {
             setHome(homeData);
             setError(null);
@@ -86,15 +85,16 @@ export function HomeProvider({ children }) {
           }
           setLoading(false);
         });
-      })
-      .catch((err) => {
-        console.error('[HomeContext] Failed to load user document', err);
-        setError('Unable to load home data. Check your connection.');
-        setLoading(false);
-      });
+
+        // Tag the unsubscribe function with the homeId for comparison
+        unsubHome._homeId = resolvedHomeId;
+        homeUnsubRef.current = unsubHome;
+      }
+    });
 
     return () => {
-      if (homeUnsubscribe) homeUnsubscribe();
+      if (homeUnsubRef.current) { homeUnsubRef.current(); homeUnsubRef.current = null; }
+      if (userUnsubRef.current) { userUnsubRef.current(); userUnsubRef.current = null; }
     };
   }, [user, authLoading]);
 

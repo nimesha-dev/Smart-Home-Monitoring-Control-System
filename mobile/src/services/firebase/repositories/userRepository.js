@@ -1,4 +1,4 @@
-import { doc, getDoc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebaseApp';
 import { mapDoc, withUpdatedTimestamps } from './utils';
 
@@ -12,6 +12,24 @@ export const userRepository = {
     } catch (error) {
       console.error('[userRepository] getUserById error', error);
       throw error;
+    }
+  },
+
+  subscribeToUser(uid, callback) {
+    try {
+      const docRef = doc(db, 'users', uid);
+      return onSnapshot(docRef, (snapshot) => {
+        if (!snapshot.exists()) {
+          callback(null);
+          return;
+        }
+        callback(mapDoc(snapshot));
+      }, (error) => {
+        console.error('[userRepository] subscribeToUser error', error);
+      });
+    } catch (error) {
+      console.error('[userRepository] subscribeToUser setup error', error);
+      return () => {};
     }
   },
 

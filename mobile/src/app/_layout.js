@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View, StyleSheet } from 'react-native';
 import { AppProvider } from '../context/AppProvider';
@@ -54,19 +55,21 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <AppProvider>
-        <AuthProvider>
-          <HomeProvider>
-            <DeviceProvider>
-              <ScheduleProvider>
-                <RootNavigator />
-              </ScheduleProvider>
-            </DeviceProvider>
-          </HomeProvider>
-        </AuthProvider>
-      </AppProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AppProvider>
+          <AuthProvider>
+            <HomeProvider>
+              <DeviceProvider>
+                <ScheduleProvider>
+                  <RootNavigator />
+                </ScheduleProvider>
+              </DeviceProvider>
+            </HomeProvider>
+          </AuthProvider>
+        </AppProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

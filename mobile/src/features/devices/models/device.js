@@ -9,7 +9,7 @@ export function createDevice({
   name,
   type = DEVICE_TYPES.LIGHT,
   location = { room: 'General', floor: 'ground-floor' },
-  status = DEVICE_STATUS.ONLINE,
+  status = DEVICE_STATUS.ON,
   state = {},
   powerConsumption = 0,
   isControllable = true,

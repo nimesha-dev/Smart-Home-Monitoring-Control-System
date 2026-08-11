@@ -16,11 +16,11 @@ export const roomMockData = [
     metadata: { area: '18m²', icon: 'fridge' }
   }),
   createRoom({
-    id: 'room-garage',
-    name: 'Garage',
+    id: 'room-hallway',
+    name: 'Hallway',
     floorId: 'floor-ground',
-    devices: ['dev-camera-1'],
-    metadata: { area: '25m²', icon: 'garage' }
+    devices: [],
+    metadata: { area: '10m²', icon: 'door' }
   }),
   createRoom({
     id: 'room-laundry',
@@ -35,6 +35,13 @@ export const roomMockData = [
     floorId: 'floor-first',
     devices: ['dev-switch-1', 'dev-thermostat-1'],
     metadata: { area: '28m²', icon: 'bed-double' }
+  }),
+  createRoom({
+    id: 'room-bathroom',
+    name: 'Bathroom',
+    floorId: 'floor-first',
+    devices: [],
+    metadata: { area: '12m²', icon: 'shower' }
   })
 ];
 

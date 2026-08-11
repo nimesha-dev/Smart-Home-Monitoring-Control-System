@@ -15,8 +15,8 @@ exports.safetyCutoffListener = onDocumentUpdated(
   "devices/{deviceId}",
   async (event) => {
     const deviceId = event.params.deviceId;
-    const before = event.data?.data()?.before?.data();
-    const after = event.data?.data()?.after?.data();
+    const before = event.data.before.data();
+    const after = event.data.after.data();
 
     if (!before || !after) return;
 

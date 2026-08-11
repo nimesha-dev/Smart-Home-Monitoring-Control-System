@@ -1,5 +1,6 @@
 import ScheduleManagementScreen from './screens/ScheduleManagementScreen';
-import { ScheduleProvider, useSchedules } from './context/ScheduleContext';
+import { ScheduleProvider } from './context/ScheduleContext';
+import { useSchedules } from './hooks/useSchedules';
 import { scheduleMockData } from './data/scheduleMockData';
 
 export {

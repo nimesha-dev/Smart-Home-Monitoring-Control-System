@@ -25,20 +25,19 @@ function DeviceCard({ device, onStateChange, onStatusChange }) {
 
   const deviceConfig = DEVICE_CONFIG[device.type] || DEVICE_CONFIG.DEFAULT;
   const statusConfig = STATUS_CONFIG[device.status] || STATUS_CONFIG.OFF;
-  const isActive = device.state === 'ON' || device.status === 'ON';
+  const isActive = device.state?.power === true;
 
   const handleToggle = async () => {
     setIsToggling(true);
-    const newState = device.state === 'ON' ? 'OFF' : 'ON';
-    const newStatus = newState === 'ON' ? 'ON' : 'OFF';
-    await onStateChange(newState);
-    await onStatusChange(newStatus);
+    const newPower = !isActive;
+    await onStateChange({ power: newPower });
+    await onStatusChange(newPower ? 'ON' : 'OFF');
     setTimeout(() => setIsToggling(false), 300);
   };
 
   const handleSimulateError = () => {
     onStatusChange('ERROR');
-    onStateChange('OFF');
+    onStateChange({ power: false });
   };
 
   const handleSimulateDisconnect = () => {
@@ -46,7 +45,7 @@ function DeviceCard({ device, onStateChange, onStatusChange }) {
   };
 
   const handleReset = () => {
-    onStateChange('OFF');
+    onStateChange({ power: false });
     onStatusChange('OFF');
   };
 
@@ -68,7 +67,7 @@ function DeviceCard({ device, onStateChange, onStatusChange }) {
         <div className="device-info">
           <h3 className="device-name">{device.name}</h3>
           <p className="device-type">{deviceConfig.label}</p>
-          {device.roomName && <p className="device-room">{device.roomName}</p>}
+          {device.roomId && <p className="device-room">{device.roomId}</p>}
         </div>
 
         <div className="device-status-wrapper">
@@ -128,21 +127,21 @@ function DeviceCard({ device, onStateChange, onStatusChange }) {
             <span className="stat-label">Watts</span>
           </div>
         )}
-        {device.temperature && (
+        {device.state?.targetTemperature !== undefined && (
           <div className="stat">
-            <span className="stat-value">{device.temperature}°</span>
-            <span className="stat-label">Current</span>
-          </div>
-        )}
-        {device.targetTemperature && (
-          <div className="stat">
-            <span className="stat-value">{device.targetTemperature}°</span>
+            <span className="stat-value">{device.state.targetTemperature}°</span>
             <span className="stat-label">Target</span>
           </div>
         )}
-        {device.speed && (
+        {device.state?.brightness !== undefined && (
           <div className="stat">
-            <span className="stat-value">{device.speed}</span>
+            <span className="stat-value">{device.state.brightness}%</span>
+            <span className="stat-label">Brightness</span>
+          </div>
+        )}
+        {device.state?.speed && (
+          <div className="stat">
+            <span className="stat-value">{device.state.speed}</span>
             <span className="stat-label">Speed</span>
           </div>
         )}
@@ -174,10 +173,10 @@ function DeviceCard({ device, onStateChange, onStatusChange }) {
             <div className="control-section">
               <label className="control-label">Sub-Switches</label>
               <div className="sub-switches">
-                {device.switches.map((sw, idx) => (
-                  <div key={idx} className={`sub-switch ${sw.state === 'ON' ? 'on' : ''}`}>
+                {device.switches.map((sw) => (
+                  <div key={sw.id} className={`sub-switch ${sw.status === 'ON' ? 'on' : ''}`}>
                     <span className="sub-switch-name">{sw.name}</span>
-                    <span className="sub-switch-dot" style={{ backgroundColor: sw.state === 'ON' ? deviceConfig.color : 'var(--text-muted)' }}></span>
+                    <span className="sub-switch-dot" style={{ backgroundColor: sw.status === 'ON' ? deviceConfig.color : 'var(--text-muted)' }}></span>
                   </div>
                 ))}
               </div>
